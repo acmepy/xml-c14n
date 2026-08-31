@@ -1,9 +1,8 @@
 # xml-c14n-esm
 
-Implementación ESM de Exclusive XML Canonicalization 1.0 compatible con la API
-de [`deoxxa/xml-c14n`](https://github.com/deoxxa/xml-c14n). Funciona sobre un
-DOM Level 1 ya construido: el DOM nativo del navegador o un parser compatible
-en Node.js.
+Implementación ESM de Canonical XML 1.0 y Exclusive XML Canonicalization 1.0,
+compatible con la API de [`deoxxa/xml-c14n`](https://github.com/deoxxa/xml-c14n).
+Acepta XML como string o un nodo DOM Level 1 ya construido.
 
 Solo se distribuye ESM. CommonJS no está soportado.
 
@@ -13,28 +12,23 @@ Solo se distribuye ESM. CommonJS no está soportado.
 npm install xml-c14n-esm
 ```
 
-Se requiere Node.js 20 o posterior. El paquete de producción no incluye un
-parser XML: en Node debe proporcionarse un DOM, por ejemplo mediante
-`@xmldom/xmldom`.
+Se requiere Node.js 20 o posterior. Al pasar un string en Node, el paquete
+carga internamente `@xmldom/xmldom`; la aplicación consumidora no necesita
+instalarlo. En navegador utiliza el `DOMParser` nativo.
 
 ## Uso en Node.js
 
 ```js
-import { DOMParser } from "@xmldom/xmldom";
 import createCanonicalisationFactory, {
   EXCLUSIVE_CANONICALISATION_WITH_COMMENTS
 } from "xml-c14n-esm";
 
-const document = new DOMParser().parseFromString(
-  "<doc>Hello<!-- comment --></doc>",
-  "application/xml"
-);
 const factory = createCanonicalisationFactory();
 const canonicaliser = factory.createCanonicaliser(
   EXCLUSIVE_CANONICALISATION_WITH_COMMENTS
 );
 
-canonicaliser.canonicalise(document.documentElement, (error, xml) => {
+canonicaliser.canonicalise("<doc>Hello<!-- comment --></doc>", (error, xml) => {
   if (error) throw error;
   console.log(xml);
   // <doc>Hello<!-- comment --></doc>
@@ -43,7 +37,8 @@ canonicaliser.canonicalise(document.documentElement, (error, xml) => {
 
 ## Uso en navegador
 
-Importa el bundle ESM generado por Rollup y usa el `DOMParser` nativo:
+Importa el bundle ESM generado por Rollup. El string se analiza con el
+`DOMParser` nativo:
 
 ```html
 <script type="module">
@@ -51,14 +46,10 @@ Importa el bundle ESM generado por Rollup y usa el `DOMParser` nativo:
     EXCLUSIVE_CANONICALISATION
   } from "./dist/xml-c14n.js";
 
-  const document = new DOMParser().parseFromString(
-    '<p:doc xmlns:p="urn:example"/>',
-    "application/xml"
-  );
   const canonicaliser = createCanonicalisationFactory()
     .createCanonicaliser(EXCLUSIVE_CANONICALISATION);
 
-  canonicaliser.canonicalise(document.documentElement, (error, xml) => {
+  canonicaliser.canonicalise('<p:doc xmlns:p="urn:example"/>', (error, xml) => {
     if (error) throw error;
     console.log(xml);
   });
@@ -79,18 +70,52 @@ factory.createCanonicaliser(uri, options);
 
 Los algoritmos integrados son:
 
+- `http://www.w3.org/TR/2001/REC-xml-c14n-20010315`
+- `http://www.w3.org/TR/2001/REC-xml-c14n-20010315#WithComments`
 - `http://www.w3.org/2001/10/xml-exc-c14n#`
 - `http://www.w3.org/2001/10/xml-exc-c14n#WithComments`
 
-El algoritmo sin comentarios acepta `includeComments` e
-`inclusiveNamespaces`. La variante `WithComments` fuerza la inclusión de
-comentarios. Las instancias también mantienen los métodos compatibles
+Los URI de Canonical XML 1.0 aplican canonicalización **inclusiva**: conservan
+los namespaces heredados necesarios y los atributos `xml:*` de ancestros al
+canonicalizar un elemento raíz. Los URI `xml-exc-c14n` aplican
+canonicalización **exclusiva** y aceptan además `inclusiveNamespaces`.
+
+Las variantes `WithComments` fuerzan la inclusión de comentarios. Las
+instancias también mantienen los métodos compatibles
 `name()`, `canonicalise(node, callback)`, `getIncludeComments()`,
 `setIncludeComments()`, `getInclusiveNamespaces()`,
 `setInclusiveNamespaces()` y `addInclusiveNamespace()`.
 
 `canonicalise` siempre termina de forma asíncrona y llama al callback como
 `(error, canonicalXml)`.
+
+### Entrada XML string y DOM
+
+La misma función admite ambas entradas:
+
+```js
+canonicaliser.canonicalise("<doc/>", callback);                 // string XML
+canonicaliser.canonicalise(document.documentElement, callback); // DOM existente
+```
+
+En Node, el parser se carga solo al usar un string. Si ya dispones de un DOM,
+no se carga ni se usa el parser interno. Los XML no válidos se reportan mediante
+el primer argumento del callback.
+
+### Canonical XML 1.0 inclusivo
+
+```js
+import createCanonicalisationFactory, {
+  CANONICALISATION
+} from "xml-c14n-esm";
+
+const canonicaliser = createCanonicalisationFactory()
+  .createCanonicaliser(CANONICALISATION);
+```
+
+La entrada puede ser un string XML o un nodo DOM; no es una expresión XPath ni
+un node-set. Cuando se necesita la expansión de entidades o atributos por
+defecto del DTD, el DOM suministrado al canonicalizador debe exponerlos.
 
 ## Desarrollo
 
@@ -102,7 +127,8 @@ npm test
 
 `npm test` usa exclusivamente el runner nativo `node --test`. La suite valida
 la API, los fixtures `small.xml`, `prefix-redefinition.xml` y `example.xml` de
-la referencia, y el bundle ESM en Chromium a través de Playwright. Para preparar el navegador
+la referencia, los vectores de C14N 1.0 y el bundle ESM en Chromium a través
+de Playwright. Para preparar el navegador
 de esa prueba una vez por equipo:
 
 ```sh
@@ -128,5 +154,6 @@ const c14n = createCanonicalisationFactory();
 ## Procedencia
 
 La superficie de API es compatible con `deoxxa/xml-c14n`; esta es una
-implementación ESM nueva. El algoritmo implementa la recomendación
+implementación ESM nueva. Los algoritmos implementan las recomendaciones
+[Canonical XML 1.0](https://www.w3.org/TR/2001/REC-xml-c14n-20010315) y
 [Exclusive XML Canonicalization 1.0](https://www.w3.org/TR/xml-exc-c14n/).

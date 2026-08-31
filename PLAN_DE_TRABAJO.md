@@ -145,3 +145,81 @@ DOM si aparecieran.
   el código de ejecución para browser.
 - [x] Revisión de compatibilidad de nombres, URI, opciones, callbacks y valores
   de retorno con el proyecto de referencia.
+
+## Ampliación — Canonical XML 1.0 inclusivo
+
+Esta ampliación añade compatibilidad con la recomendación W3C Canonical XML
+1.0 (15 de marzo de 2001), además de Exclusive XML Canonicalization ya
+implementado. Su orden es obligatorio: **implementación**, **pruebas** y
+**README**.
+
+### Fase 4 — Implementación de C14N 1.0 (sin modificar tests ni README)
+
+- [x] Implementar un canonicalizador inclusivo independiente del algoritmo
+  exclusivo, reutilizando solo las utilidades de escape y la interfaz común.
+- [x] Registrar los URI `http://www.w3.org/TR/2001/REC-xml-c14n-20010315` y
+  `http://www.w3.org/TR/2001/REC-xml-c14n-20010315#WithComments` en la fábrica.
+- [x] Incluir namespaces heredados requeridos por Canonical XML, ordenarlos por
+  nombre local y eliminar únicamente declaraciones superfluas según C14N 1.0.
+- [x] Mantener atributos `xml:*` presentes en el DOM y conservar las reglas de
+  serialización de documento, texto, CDATA, PI, comentarios y `xmlns=""`.
+- [x] Preservar portabilidad ESM para Node y navegador, sin dependencias de
+  ejecución exclusivas de Node.
+
+**Criterio de salida:** los dos URI inclusivos pueden crearse desde la API
+existente y el algoritmo funciona sobre DOM Level 1 en Node y navegador.
+
+**Estado:** completado; verificado en Node y Chromium.
+
+### Fase 5 — Pruebas de C14N 1.0 (solo tras completar Fase 4)
+
+- [x] Añadir pruebas `node:test` para registro, URI y variante con comentarios.
+- [x] Añadir fixtures y vectores para namespaces heredados, `xml:lang`,
+  `xml:space`, orden de atributos, declaraciones por defecto, PI/comentarios
+  fuera del documento y CDATA.
+- [x] Ejecutar vectores relevantes de la sección de ejemplos de Canonical XML
+  1.0 y el bundle Rollup en Chromium desde la misma suite `node:test`.
+
+**Criterio de salida:** la suite de Node y navegador pasa sin regresiones en
+Exclusive C14N.
+
+**Estado:** completado; `node --test` pasa 13 pruebas.
+
+### Fase 6 — README de C14N 1.0 (solo tras completar Fase 5)
+
+- [x] Documentar los URI inclusivos, su diferencia frente a Exclusive C14N y
+  ejemplos de uso en Node y navegador.
+- [x] Actualizar la matriz de compatibilidad y las instrucciones de pruebas.
+
+## Ampliación — Entrada XML como string
+
+La API conservará el soporte para nodos DOM y aceptará además XML como string
+en `canonicalise(input, callback)`. El consumidor no tendrá que instalar
+`@xmldom/xmldom`: será una dependencia de ejecución interna en Node, mientras
+que el navegador usará su `DOMParser` nativo. El orden es obligatorio:
+**implementación**, **pruebas** y **README**.
+
+### Fase 7 — Implementación (sin modificar tests ni README)
+
+- [x] Añadir un adaptador ESM de parsing que detecte `DOMParser` nativo en
+  navegador y cargue `@xmldom/xmldom` internamente en Node.
+- [x] Ampliar ambos canonicalizadores para aceptar un string XML sin modificar
+  la semántica ni la compatibilidad de la entrada DOM existente.
+- [x] Convertir errores de parsing XML en el primer argumento del callback y
+  mantener la terminación asíncrona.
+- [x] Declarar el parser como dependencia de producción sin incluirlo en el
+  bundle de navegador de Rollup.
+
+**Criterio de salida:** `canonicalise("<doc/>", callback)` funciona en Node y
+navegador; `canonicalise(document.documentElement, callback)` continúa igual.
+
+### Fase 8 — Pruebas (solo tras completar Fase 7)
+
+- [x] Añadir casos `node:test` para string válido, DOM existente y XML inválido.
+- [x] Ejecutar el mismo flujo de string contra el bundle ESM en Chromium.
+- [x] Ejecutar la suite completa sin regresiones.
+
+### Fase 9 — README (solo tras completar Fase 8)
+
+- [x] Documentar la entrada string, la resolución de parser por entorno y que
+  el consumidor de Node no debe instalar `@xmldom/xmldom` directamente.

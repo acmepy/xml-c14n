@@ -1,4 +1,5 @@
 import Algorithm, { queueTask } from "./algorithm.js";
+import { normaliseDomInput } from "./dom-input.js";
 import { escapeAttribute, escapeText } from "./escape.js";
 
 const XMLNS_NAMESPACE = "http://www.w3.org/2000/xmlns/";
@@ -23,9 +24,9 @@ export default class ExclusiveCanonicalisation extends Algorithm {
     if (typeof callback !== "function") {
       throw new TypeError("canonicalise requires a callback");
     }
-    queueTask(() => {
+    queueTask(async () => {
       try {
-        callback(null, this._process(node, new Map()));
+        callback(null, this._process(await normaliseDomInput(node), new Map()));
       } catch (error) {
         callback(error);
       }
