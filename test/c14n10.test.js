@@ -8,9 +8,7 @@ import createFactory, {
 } from "../src/index.js";
 
 const parse = (xml) => new DOMParser().parseFromString(xml, "application/xml");
-const canonicalise = (canonicaliser, node) => new Promise((resolve, reject) => {
-  canonicaliser.canonicalise(node, (error, result) => error ? reject(error) : resolve(result));
-});
+const canonicalise = (canonicaliser, node) => canonicaliser.canonicalise(node);
 
 test("registers Canonical XML 1.0 URI variants", async () => {
   const factory = createFactory();

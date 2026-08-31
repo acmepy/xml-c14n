@@ -4,7 +4,8 @@ Implementación ESM de Canonical XML 1.0 y Exclusive XML Canonicalization 1.0,
 compatible con la API de [`deoxxa/xml-c14n`](https://github.com/deoxxa/xml-c14n).
 Acepta XML como string o un nodo DOM Level 1 ya construido.
 
-Solo se distribuye ESM. CommonJS no está soportado.
+Solo se distribuye ESM. CommonJS no está soportado. La entrada principal usa
+Promises; la variante con callbacks se publica por separado para migraciones.
 
 ## Instalación
 
@@ -28,11 +29,9 @@ const canonicaliser = factory.createCanonicaliser(
   EXCLUSIVE_CANONICALISATION_WITH_COMMENTS
 );
 
-canonicaliser.canonicalise("<doc>Hello<!-- comment --></doc>", (error, xml) => {
-  if (error) throw error;
-  console.log(xml);
-  // <doc>Hello<!-- comment --></doc>
-});
+const xml = await canonicaliser.canonicalise("<doc>Hello<!-- comment --></doc>");
+console.log(xml);
+// <doc>Hello<!-- comment --></doc>
 ```
 
 ## Uso en navegador
@@ -44,15 +43,13 @@ Importa el bundle ESM generado por Rollup. El string se analiza con el
 <script type="module">
   import createCanonicalisationFactory, {
     EXCLUSIVE_CANONICALISATION
-  } from "./dist/xml-c14n.js";
+  } from "./dist/promise.js";
 
   const canonicaliser = createCanonicalisationFactory()
     .createCanonicaliser(EXCLUSIVE_CANONICALISATION);
 
-  canonicaliser.canonicalise('<p:doc xmlns:p="urn:example"/>', (error, xml) => {
-    if (error) throw error;
-    console.log(xml);
-  });
+  const xml = await canonicaliser.canonicalise('<p:doc xmlns:p="urn:example"/>');
+  console.log(xml);
 </script>
 ```
 
@@ -82,18 +79,17 @@ canonicalización **exclusiva** y aceptan además `inclusiveNamespaces`.
 
 Las variantes `WithComments` fuerzan la inclusión de comentarios. Las
 instancias también mantienen los métodos compatibles
-`name()`, `canonicalise(node, callback)`, `getIncludeComments()`,
+`name()`, `canonicalise(input)`, `getIncludeComments()`,
 `setIncludeComments()`, `getInclusiveNamespaces()`,
 `setInclusiveNamespaces()` y `addInclusiveNamespace()`.
 
-`canonicalise` siempre termina de forma asíncrona y llama al callback como
-`(error, canonicalXml)`.
+`canonicalise` siempre termina de forma asíncrona y devuelve `Promise<string>`.
 
 ### TypeScript
 
 El paquete incluye declaraciones TypeScript; no hace falta instalar
 `@types/xml-c14n`. Están tipados la fábrica invocable/con `new`, los cuatro URI,
-las opciones, callbacks y las entradas XML string o DOM.
+las opciones y las entradas XML string o DOM.
 
 ```ts
 import createCanonicalisationFactory, {
@@ -105,10 +101,8 @@ const input: CanonicalisationInput = "<doc/>";
 const canonicaliser = createCanonicalisationFactory()
   .createCanonicaliser(EXCLUSIVE_CANONICALISATION);
 
-canonicaliser.canonicalise(input, (error, xml) => {
-  if (error) throw error;
-  console.log(xml);
-});
+const xml = await canonicaliser.canonicalise(input);
+console.log(xml);
 ```
 
 ### Entrada XML string y DOM
@@ -116,13 +110,35 @@ canonicaliser.canonicalise(input, (error, xml) => {
 La misma función admite ambas entradas:
 
 ```js
-canonicaliser.canonicalise("<doc/>", callback);                 // string XML
-canonicaliser.canonicalise(document.documentElement, callback); // DOM existente
+await canonicaliser.canonicalise("<doc/>");                 // string XML
+await canonicaliser.canonicalise(document.documentElement); // DOM existente
 ```
 
 En Node, el parser se carga solo al usar un string. Si ya dispones de un DOM,
-no se carga ni se usa el parser interno. Los XML no válidos se reportan mediante
-el primer argumento del callback.
+no se carga ni se usa el parser interno. Los XML no válidos hacen que la Promise
+sea rechazada.
+
+### Compatibilidad con callbacks
+
+La entrada principal y `xml-c14n/promise` son las recomendadas. Si necesitas
+conservar llamadas basadas en callback, importa explícitamente `xml-c14n/callback`:
+
+```js
+import createCanonicalisationFactory, {
+  EXCLUSIVE_CANONICALISATION
+} from "xml-c14n/callback";
+
+const canonicaliser = createCanonicalisationFactory()
+  .createCanonicaliser(EXCLUSIVE_CANONICALISATION);
+
+canonicaliser.canonicalise("<doc/>", (error, xml) => {
+  if (error) throw error;
+  console.log(xml);
+});
+```
+
+Para migrar, sustituye el callback por `await canonicaliser.canonicalise(input)`
+e importa desde `xml-c14n` o `xml-c14n/promise`.
 
 ### Canonical XML 1.0 inclusivo
 

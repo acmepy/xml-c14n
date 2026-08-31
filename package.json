@@ -1,16 +1,26 @@
 {
   "name": "xml-c14n",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Exclusive XML canonicalisation for ESM, Node.js, and browsers",
   "type": "module",
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
-      "import": "./dist/xml-c14n.js",
-      "default": "./dist/xml-c14n.js"
+      "types": "./types/promise.d.ts",
+      "import": "./dist/promise.js",
+      "default": "./dist/promise.js"
+    },
+    "./promise": {
+      "types": "./types/promise.d.ts",
+      "import": "./dist/promise.js",
+      "default": "./dist/promise.js"
+    },
+    "./callback": {
+      "types": "./types/callback.d.ts",
+      "import": "./dist/callback.js",
+      "default": "./dist/callback.js"
     }
   },
-  "types": "./types/index.d.ts",
+  "types": "./types/promise.d.ts",
   "files": [
     "dist",
     "types"

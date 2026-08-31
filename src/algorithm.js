@@ -8,8 +8,8 @@ export default class Algorithm {
     return "";
   }
 
-  canonicalise(_node, callback) {
-    queueTask(() => callback(new Error("Algorithm.canonicalise must be implemented")));
+  async canonicalise(_node) {
+    throw new Error("Algorithm.canonicalise must be implemented");
   }
 }
 

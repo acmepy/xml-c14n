@@ -26,15 +26,9 @@ inclusiveWithComments.name();
 factory.registerAlgorithm("urn:custom", () => new Canonicalisation());
 factory.registerAlgorithm("urn:custom-exclusive", () => new ExclusiveCanonicalisation());
 
-exclusive.canonicalise("<doc/>", (error, xml) => {
-  if (error) throw error;
-  const result: string | undefined = xml;
-  void result;
-});
+const stringResult: Promise<string> = exclusive.canonicalise("<doc/>");
+void stringResult;
 
 const document = new DOMParser().parseFromString("<doc/>", "application/xml");
-inclusive.canonicalise(document.documentElement, (error, xml) => {
-  if (error) throw error;
-  const result: string | undefined = xml;
-  void result;
-});
+const domResult: Promise<string> = inclusive.canonicalise(document.documentElement);
+void domResult;

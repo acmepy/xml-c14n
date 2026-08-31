@@ -9,9 +9,7 @@ import createFactory, {
 } from "../src/index.js";
 
 const parse = (xml) => new DOMParser().parseFromString(xml, "application/xml");
-const canonicalise = (canonicaliser, node) => new Promise((resolve, reject) => {
-  canonicaliser.canonicalise(node, (error, result) => error ? reject(error) : resolve(result));
-});
+const canonicalise = (canonicaliser, node) => canonicaliser.canonicalise(node);
 
 test("factory remains compatible with invocation and registration APIs", () => {
   const invoked = createFactory();
@@ -92,7 +90,7 @@ test("resets a rendered default namespace for an unqualified descendant", async 
   assert.equal(result, '<root xmlns="urn:outer"><child xmlns=""></child></root>');
 });
 
-test("canonicalise reports invalid input through its asynchronous callback", async () => {
+test("canonicalise rejects invalid input", async () => {
   const canonicaliser = createFactory().createCanonicaliser(EXCLUSIVE_CANONICALISATION);
   await assert.rejects(canonicalise(canonicaliser, null), /DOM node is required/);
 });

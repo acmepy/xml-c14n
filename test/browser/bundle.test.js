@@ -5,13 +5,16 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const bundle = await readFile(fileURLToPath(new URL("../../dist/xml-c14n.js", import.meta.url)));
+const bundles = new Map([
+  ["/dist/promise.js", await readFile(fileURLToPath(new URL("../../dist/promise.js", import.meta.url)))],
+  ["/dist/callback.js", await readFile(fileURLToPath(new URL("../../dist/callback.js", import.meta.url)))]
+]);
 
 async function serveBundle() {
   const server = createServer((request, response) => {
-    if (request.url === "/dist/xml-c14n.js") {
+    if (bundles.has(request.url)) {
       response.writeHead(200, { "content-type": "text/javascript; charset=utf-8" });
-      response.end(bundle);
+      response.end(bundles.get(request.url));
       return;
     }
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
@@ -31,16 +34,13 @@ test("Rollup ESM bundle canonicalises a native browser DOM", async (context) => 
   const page = await browser.newPage();
   await page.goto(url);
   const result = await page.evaluate(async () => {
-    const module = await import("/dist/xml-c14n.js");
+    const module = await import("/dist/promise.js");
     const document = new DOMParser().parseFromString(
       '<p:root xmlns:p="urn:test" p:value="&amp;&lt;">hello<!-- note --></p:root>',
       "application/xml"
     );
     const canonicaliser = module.default().createCanonicaliser(module.EXCLUSIVE_CANONICALISATION_WITH_COMMENTS);
-    return new Promise((resolve, reject) => canonicaliser.canonicalise(
-      document.documentElement,
-      (error, value) => error ? reject(error.message) : resolve(value)
-    ));
+    return canonicaliser.canonicalise(document.documentElement);
   });
   assert.equal(result, '<p:root xmlns:p="urn:test" p:value="&amp;&lt;">hello<!-- note --></p:root>');
 });
@@ -54,16 +54,13 @@ test("Rollup ESM bundle supports inclusive Canonical XML 1.0", async (context) =
   const page = await browser.newPage();
   await page.goto(url);
   const result = await page.evaluate(async () => {
-    const module = await import("/dist/xml-c14n.js");
+    const module = await import("/dist/promise.js");
     const document = new DOMParser().parseFromString(
       '<outer xmlns:p="urn:test" xml:lang="es"><p:child/></outer>',
       "application/xml"
     );
     const canonicaliser = module.default().createCanonicaliser(module.CANONICALISATION);
-    return new Promise((resolve, reject) => canonicaliser.canonicalise(
-      document.documentElement.firstChild,
-      (error, value) => error ? reject(error.message) : resolve(value)
-    ));
+    return canonicaliser.canonicalise(document.documentElement.firstChild);
   });
   assert.equal(result, '<p:child xmlns:p="urn:test" xml:lang="es"></p:child>');
 });
@@ -77,12 +74,28 @@ test("Rollup ESM bundle accepts XML strings through the native DOMParser", async
   const page = await browser.newPage();
   await page.goto(url);
   const result = await page.evaluate(async () => {
-    const module = await import("/dist/xml-c14n.js");
+    const module = await import("/dist/promise.js");
     const canonicaliser = module.default().createCanonicaliser(module.CANONICALISATION_WITH_COMMENTS);
+    return canonicaliser.canonicalise("<doc><!-- comment --></doc>");
+  });
+  assert.equal(result, "<doc><!-- comment --></doc>");
+});
+
+test("Rollup callback bundle adapts the Promise implementation", async (context) => {
+  const { server, url } = await serveBundle();
+  context.after(() => new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve())));
+
+  const browser = await chromium.launch({ headless: true });
+  context.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(url);
+  const result = await page.evaluate(async () => {
+    const module = await import("/dist/callback.js");
+    const canonicaliser = module.default().createCanonicaliser(module.CANONICALISATION);
     return new Promise((resolve, reject) => canonicaliser.canonicalise(
-      "<doc><!-- comment --></doc>",
+      "<doc/>",
       (error, value) => error ? reject(error.message) : resolve(value)
     ));
   });
-  assert.equal(result, "<doc><!-- comment --></doc>");
+  assert.equal(result, "<doc></doc>");
 });

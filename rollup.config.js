@@ -1,7 +1,11 @@
 export default {
-  input: "src/index.js",
+  input: {
+    promise: "src/promise.js",
+    callback: "src/callback.js"
+  },
   output: {
-    file: "dist/xml-c14n.js",
+    dir: "dist",
+    entryFileNames: "[name].js",
     format: "es",
     sourcemap: true
   }

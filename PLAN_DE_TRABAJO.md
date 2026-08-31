@@ -246,3 +246,29 @@ TypeScript como dependencia de ejecución. El orden es obligatorio:
 ### Fase 12 — README (solo tras completar Fase 11)
 
 - [x] Documentar disponibilidad de tipos TypeScript y un ejemplo de uso.
+
+## Ampliación — Entradas Promise y callback
+
+Se publicarán dos entradas ESM: la principal y `xml-c14n/promise` usarán
+Promises; `xml-c14n/callback` conservará la API callback para migraciones.
+El orden es obligatorio: **implementación**, **pruebas** y **README**.
+
+### Fase 13 — Implementación (sin modificar tests ni README)
+
+- [x] Migrar el núcleo de canonicalización a `Promise<string>`.
+- [x] Publicar la entrada Promise como predeterminada y mediante `/promise`.
+- [x] Crear la entrada `/callback` como adaptador de compatibilidad sobre el
+  núcleo Promise, incluyendo la fábrica y los algoritmos integrados.
+- [x] Configurar Rollup, `exports` y declaraciones `.d.ts` para ambas entradas.
+
+### Fase 14 — Pruebas (solo tras completar Fase 13)
+
+- [x] Ejecutar todos los casos existentes mediante la entrada Promise.
+- [x] Añadir regresiones para la entrada callback y para ambos bundles ESM en
+  Chromium.
+- [x] Validar tipos TypeScript de Promise y callback.
+
+### Fase 15 — README (solo tras completar Fase 14)
+
+- [x] Documentar las dos entradas, priorizando Promise y mostrando la ruta de
+  migración de callback a `await`.

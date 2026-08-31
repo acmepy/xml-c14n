@@ -1,4 +1,4 @@
-import Algorithm, { queueTask } from "./algorithm.js";
+import Algorithm from "./algorithm.js";
 import { normaliseDomInput } from "./dom-input.js";
 import { escapeAttribute, escapeText } from "./escape.js";
 
@@ -17,17 +17,8 @@ export default class Canonicalisation extends Algorithm {
       (this.includeComments ? "#WithComments" : "");
   }
 
-  canonicalise(node, callback) {
-    if (typeof callback !== "function") {
-      throw new TypeError("canonicalise requires a callback");
-    }
-    queueTask(async () => {
-      try {
-        callback(null, this._process(await normaliseDomInput(node), new Map(), true));
-      } catch (error) {
-        callback(error);
-      }
-    });
+  async canonicalise(node) {
+    return this._process(await normaliseDomInput(node), new Map(), true);
   }
 
   getIncludeComments() {

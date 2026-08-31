@@ -1,0 +1,9 @@
+export {
+  default,
+  CANONICALISATION,
+  CANONICALISATION_WITH_COMMENTS,
+  Canonicalisation,
+  EXCLUSIVE_CANONICALISATION,
+  EXCLUSIVE_CANONICALISATION_WITH_COMMENTS,
+  ExclusiveCanonicalisation
+} from "./index.js";

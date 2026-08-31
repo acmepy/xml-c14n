@@ -7,9 +7,7 @@ import createFactory, {
   EXCLUSIVE_CANONICALISATION_WITH_COMMENTS
 } from "../src/index.js";
 
-const canonicalise = (canonicaliser, input) => new Promise((resolve, reject) => {
-  canonicaliser.canonicalise(input, (error, result) => error ? reject(error) : resolve(result));
-});
+const canonicalise = (canonicaliser, input) => canonicaliser.canonicalise(input);
 
 test("canonicalise accepts XML strings in Node without caller parsing", async () => {
   const canonicaliser = createFactory().createCanonicaliser(EXCLUSIVE_CANONICALISATION_WITH_COMMENTS);
@@ -25,7 +23,7 @@ test("canonicalise retains support for caller-provided DOM nodes", async () => {
   assert.equal(await canonicalise(canonicaliser, document.documentElement), "<doc>hello</doc>");
 });
 
-test("canonicalise reports invalid XML strings through its callback", async () => {
+test("canonicalise rejects invalid XML strings", async () => {
   const canonicaliser = createFactory().createCanonicaliser(CANONICALISATION);
   await assert.rejects(canonicalise(canonicaliser, "<doc>"), /Invalid XML/);
 });
