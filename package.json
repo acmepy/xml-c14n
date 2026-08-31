@@ -1,20 +1,24 @@
 {
   "name": "xml-c14n",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Exclusive XML canonicalisation for ESM, Node.js, and browsers",
   "type": "module",
   "exports": {
     ".": {
+      "types": "./types/index.d.ts",
       "import": "./dist/xml-c14n.js",
       "default": "./dist/xml-c14n.js"
     }
   },
+  "types": "./types/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "types"
   ],
   "scripts": {
     "build": "npm run test && rollup --config",
     "test": "node --test",
+    "test:types": "tsc --noEmit -p test/types/tsconfig.json",
     "test:browser": "node --test test/browser/bundle.test.js"
   },
   "engines": {
@@ -25,6 +29,7 @@
   },
   "devDependencies": {
     "playwright": "^1.62.1",
-    "rollup": "^4.0.0"
+    "rollup": "^4.0.0",
+    "typescript": "^7.0.2"
   }
 }

@@ -1,4 +1,4 @@
-# xml-c14n-esm
+# xml-c14n
 
 Implementación ESM de Canonical XML 1.0 y Exclusive XML Canonicalization 1.0,
 compatible con la API de [`deoxxa/xml-c14n`](https://github.com/deoxxa/xml-c14n).
@@ -9,7 +9,7 @@ Solo se distribuye ESM. CommonJS no está soportado.
 ## Instalación
 
 ```sh
-npm install xml-c14n-esm
+npm install xml-c14n
 ```
 
 Se requiere Node.js 20 o posterior. Al pasar un string en Node, el paquete
@@ -21,7 +21,7 @@ instalarlo. En navegador utiliza el `DOMParser` nativo.
 ```js
 import createCanonicalisationFactory, {
   EXCLUSIVE_CANONICALISATION_WITH_COMMENTS
-} from "xml-c14n-esm";
+} from "xml-c14n";
 
 const factory = createCanonicalisationFactory();
 const canonicaliser = factory.createCanonicaliser(
@@ -89,6 +89,28 @@ instancias también mantienen los métodos compatibles
 `canonicalise` siempre termina de forma asíncrona y llama al callback como
 `(error, canonicalXml)`.
 
+### TypeScript
+
+El paquete incluye declaraciones TypeScript; no hace falta instalar
+`@types/xml-c14n`. Están tipados la fábrica invocable/con `new`, los cuatro URI,
+las opciones, callbacks y las entradas XML string o DOM.
+
+```ts
+import createCanonicalisationFactory, {
+  EXCLUSIVE_CANONICALISATION,
+  type CanonicalisationInput
+} from "xml-c14n";
+
+const input: CanonicalisationInput = "<doc/>";
+const canonicaliser = createCanonicalisationFactory()
+  .createCanonicaliser(EXCLUSIVE_CANONICALISATION);
+
+canonicaliser.canonicalise(input, (error, xml) => {
+  if (error) throw error;
+  console.log(xml);
+});
+```
+
 ### Entrada XML string y DOM
 
 La misma función admite ambas entradas:
@@ -107,7 +129,7 @@ el primer argumento del callback.
 ```js
 import createCanonicalisationFactory, {
   CANONICALISATION
-} from "xml-c14n-esm";
+} from "xml-c14n";
 
 const canonicaliser = createCanonicalisationFactory()
   .createCanonicaliser(CANONICALISATION);
@@ -123,6 +145,7 @@ defecto del DTD, el DOM suministrado al canonicalizador debe exponerlos.
 npm install
 npm run build
 npm test
+npm run test:types
 ```
 
 `npm test` usa exclusivamente el runner nativo `node --test`. La suite valida
@@ -146,7 +169,7 @@ const c14n = require("xml-c14n")();
 use:
 
 ```js
-import createCanonicalisationFactory from "xml-c14n-esm";
+import createCanonicalisationFactory from "xml-c14n";
 
 const c14n = createCanonicalisationFactory();
 ```

@@ -223,3 +223,26 @@ navegador; `canonicalise(document.documentElement, callback)` continúa igual.
 
 - [x] Documentar la entrada string, la resolución de parser por entorno y que
   el consumidor de Node no debe instalar `@xmldom/xmldom` directamente.
+
+## Ampliación — Tipos TypeScript
+
+El paquete publicará declaraciones TypeScript para su API ESM, sin introducir
+TypeScript como dependencia de ejecución. El orden es obligatorio:
+**tipos/configuración**, **validación** y **README**.
+
+### Fase 10 — Declaraciones (sin modificar tests ni README)
+
+- [x] Añadir un archivo `.d.ts` exportado por el paquete para fábrica,
+  canonicalizadores, opciones, callback y entrada XML string/DOM.
+- [x] Declarar los cuatro URI integrados y las clases exportadas.
+- [x] Configurar `package.json` para que TypeScript encuentre las declaraciones.
+
+### Fase 11 — Validación (solo tras completar Fase 10)
+
+- [x] Añadir una comprobación `tsc --noEmit` que cubra importación ESM, string,
+  DOM, callbacks, opciones y algoritmos personalizados.
+- [x] Ejecutar la suite JavaScript sin regresiones.
+
+### Fase 12 — README (solo tras completar Fase 11)
+
+- [x] Documentar disponibilidad de tipos TypeScript y un ejemplo de uso.
