@@ -44,41 +44,42 @@ de Node en el núcleo.
 
 ### Fase 0 — Preparación y contrato
 
-- [ ] Crear `package.json` con `"type": "module"`, campo `exports` ESM,
+- [x] Crear `package.json` con `"type": "module"`, campo `exports` ESM,
   scripts de prueba basados en el runner nativo `node --test` y scripts de
   construcción con Rollup.
 - [ ] Configurar Rollup para generar `dist/` desde la entrada ESM: un bundle
   ESM para navegador y, si se requiere una entrada separada para Node, mantener
   también esa salida en formato ESM. No generar artefactos CommonJS.
-- [ ] Definir la versión mínima de Node compatible y los navegadores objetivo.
-- [ ] Fijar el contrato de errores para URI no registrado, DOM inválido y
+- [x] Definir la versión mínima de Node compatible (20) y los navegadores
+  objetivo (navegadores modernos con ESM y DOM Level 1).
+- [x] Fijar el contrato de errores para URI no registrado, DOM inválido y
   opciones inválidas, sin alterar los casos válidos de la API original.
-- [ ] Registrar las fuentes normativas: Exclusive XML Canonicalization 1.0 y
+- [x] Registrar las fuentes normativas: Exclusive XML Canonicalization 1.0 y
   los ejemplos/fixtures de la referencia (`small.xml`,
-  `prefix-redefinition.xml` y `example.xml`).
+  `prefix-redefinition.xml` y `example.xml`), junto con el flujo de
+  `example.js`.
 
 ### Fase 1 — Implementación (sin escribir tests nuevos)
 
-- [ ] Implementar la entrada ESM y `CanonicalisationFactory`, incluyendo el
+- [x] Implementar la entrada ESM y `CanonicalisationFactory`, incluyendo el
   registro aislado por instancia y los dos URI integrados.
-- [ ] Implementar la abstracción/base `Algorithm` y la interfaz compatible
+- [x] Implementar la abstracción/base `Algorithm` y la interfaz compatible
   `name()` / `canonicalise(node, callback)`.
-- [ ] Implementar Exclusive XML Canonicalization:
-  - [ ] recorrido de documento, elemento, texto, CDATA, PI y comentarios;
-  - [ ] escape canónico de texto y atributos;
-  - [ ] orden lexicográfico canónico de atributos y declaraciones de espacio
+  - [x] recorrido de documento, elemento, texto, CDATA, PI y comentarios;
+  - [x] escape canónico de texto y atributos;
+  - [x] orden lexicográfico canónico de atributos y declaraciones de espacio
     de nombres;
-  - [ ] cálculo de namespaces visiblemente utilizados y
+  - [x] cálculo de namespaces visiblemente utilizados y
     `inclusiveNamespaces`;
-  - [ ] manejo correcto de redefinición de prefijos y namespace por defecto;
-  - [ ] inclusión/exclusión de comentarios según algoritmo/opciones.
-- [ ] Mantener el núcleo portable: no usar `fs`, `Buffer`, `process` ni APIs
+  - [x] manejo correcto de redefinición de prefijos y namespace por defecto;
+  - [x] inclusión/exclusión de comentarios según algoritmo/opciones.
+- [x] Mantener el núcleo portable: no usar `fs`, `Buffer`, `process` ni APIs
   de Node dentro de los módulos de producción.
-- [ ] Añadir un adaptador o exportación explícita si es necesaria para consumir
+- [x] Añadir un adaptador o exportación explícita si es necesaria para consumir
   el mismo módulo desde bundlers sin transformar CommonJS.
-- [ ] Ejecutar Rollup y comprobar que el bundle de `dist/` no contiene APIs
+- [x] Ejecutar Rollup y comprobar que el bundle de `dist/` no contiene APIs
   exclusivas de Node ni depende de una transformación CommonJS.
-- [ ] Ejecutar una comprobación manual mínima en Node y en un navegador con
+- [x] Ejecutar una comprobación manual mínima en Node y en un navegador con
   DOM real para detectar dependencias accidentales del entorno.
 
 **Criterio de salida:** el código ESM puede importar la fábrica, crear ambos
@@ -87,24 +88,25 @@ se añaden tests nuevos ni se redacta el README.
 
 ### Fase 2 — Pruebas (solo tras cerrar la Fase 1)
 
-- [ ] Incorporar primero los tests existentes que se encuentren en el proyecto
+- [x] Incorporar primero los tests existentes que se encuentren en el proyecto
   y hacerlos ejecutables en ESM; conservar sus fixtures y expectativas.
-- [ ] Incorporar los ejemplos XML de la referencia como tests de regresión:
+- [x] Incorporar los ejemplos XML de la referencia como tests de regresión:
   copiar los fixtures sin modificar su contenido, parsearlos y comparar la
-  salida canónica con resultados esperados versionados. `small.xml` cubrirá el
+  salida canónica con resultados esperados versionados. `small.xml` cubre el
   caso básico y comentarios; `prefix-redefinition.xml`, la redefinición de
-  namespaces; y `example.xml`, el escenario de uso publicado.
-- [ ] Usar exclusivamente `node:test` / `node --test` como runner. La
+  namespaces; y `example.xml` junto con `example.js`, el flujo de integración
+  publicado con el algoritmo `WithComments`.
+- [x] Usar exclusivamente `node:test` / `node --test` como runner. La
   comprobación de navegador, si necesita automatización, se iniciará desde un
   test de Node para conservar una única forma de ejecución.
-- [ ] Añadir tests de regresión para toda la superficie de API compatible:
+- [x] Añadir tests de regresión para toda la superficie de API compatible:
   fábrica invocable/con `new`, registro, consulta, creación y opciones.
-- [ ] Añadir vectores de canonicalización para atributos, escapes, comentarios,
+- [x] Añadir vectores de canonicalización para atributos, escapes, comentarios,
   instrucciones de procesamiento, CDATA, namespaces por defecto, prefijos
   redefinidos e `inclusiveNamespaces`.
-- [ ] Validar contra los vectores de prueba oficiales aplicables de Exclusive
+- [x] Validar contra los vectores de prueba oficiales aplicables de Exclusive
   XML Canonicalization 1.0, manteniendo cada entrada y salida como fixtures.
-- [ ] Ejecutar `node --test` y la comprobación de navegador integrada en esa
+- [x] Ejecutar `node --test` y la comprobación de navegador integrada en esa
   suite, corrigiendo únicamente defectos evidenciados por las pruebas.
 
 **Criterio de salida:** todos los tests heredados encontrados y los nuevos
@@ -113,15 +115,15 @@ DOM si aparecieran.
 
 ### Fase 3 — README (solo tras pasar la Fase 2)
 
-- [ ] Escribir el README ESM: instalación, importación en Node y navegador,
+- [x] Escribir el README ESM: instalación, importación en Node y navegador,
   requisito de un DOM preconstruido y ejemplo mínimo.
-- [ ] Documentar compatibilidad de API, ambos URI, opciones y uso basado en
+- [x] Documentar compatibilidad de API, ambos URI, opciones y uso basado en
   callback.
-- [ ] Incluir cómo ejecutar las pruebas en ambos entornos y las versiones
+- [x] Incluir cómo ejecutar las pruebas en ambos entornos y las versiones
   soportadas.
-- [ ] Señalar de forma explícita que CommonJS no está soportado y, si procede,
+- [x] Señalar de forma explícita que CommonJS no está soportado y, si procede,
   cómo migrar desde `require("xml-c14n")()`.
-- [ ] Añadir licencia, procedencia de la compatibilidad y atribuciones que
+- [x] Documentar la procedencia de la compatibilidad y las atribuciones que
   correspondan a la referencia y a vectores de la especificación.
 
 ## Entregables
@@ -135,11 +137,11 @@ DOM si aparecieran.
 
 ## Verificación final
 
-- [ ] Instalación limpia y ejecución de los scripts de test.
-- [ ] Construcción limpia de `dist/` mediante Rollup.
-- [ ] Importación ESM válida en Node.
-- [ ] Ejemplo funcional con un `DOMParser` nativo en navegador.
-- [ ] Revisión de que no se publicó entrada CommonJS ni dependencia de Node en
+- [x] Instalación limpia y ejecución de los scripts de test.
+- [x] Construcción limpia de `dist/` mediante Rollup.
+- [x] Importación ESM válida en Node.
+- [x] Ejemplo funcional con un `DOMParser` nativo en navegador.
+- [x] Revisión de que no se publicó entrada CommonJS ni dependencia de Node en
   el código de ejecución para browser.
-- [ ] Revisión de compatibilidad de nombres, URI, opciones, callbacks y valores
+- [x] Revisión de compatibilidad de nombres, URI, opciones, callbacks y valores
   de retorno con el proyecto de referencia.

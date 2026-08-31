@@ -1,0 +1,28 @@
+{
+  "name": "xml-c14n-esm",
+  "version": "0.1.0",
+  "description": "Exclusive XML canonicalisation for ESM, Node.js, and browsers",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/xml-c14n.js",
+      "default": "./dist/xml-c14n.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "npm run test && rollup --config",
+    "test": "node --test",
+    "test:browser": "node --test test/browser/bundle.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "playwright": "^1.62.1",
+    "rollup": "^4.0.0"
+  }
+}
