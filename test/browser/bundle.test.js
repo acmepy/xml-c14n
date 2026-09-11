@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const bundles = new Map([
-  ["/dist/promise.js", await readFile(fileURLToPath(new URL("../../dist/promise.js", import.meta.url)))],
-  ["/dist/callback.js", await readFile(fileURLToPath(new URL("../../dist/callback.js", import.meta.url)))]
+  ["/dist/browser/promise.js", await readFile(fileURLToPath(new URL("../../dist/browser/promise.js", import.meta.url)))],
+  ["/dist/browser/callback.js", await readFile(fileURLToPath(new URL("../../dist/browser/callback.js", import.meta.url)))]
 ]);
 
 async function serveBundle() {
@@ -34,7 +34,7 @@ test("Rollup ESM bundle canonicalises a native browser DOM", async (context) => 
   const page = await browser.newPage();
   await page.goto(url);
   const result = await page.evaluate(async () => {
-    const module = await import("/dist/promise.js");
+    const module = await import("/dist/browser/promise.js");
     const document = new DOMParser().parseFromString(
       '<p:root xmlns:p="urn:test" p:value="&amp;&lt;">hello<!-- note --></p:root>',
       "application/xml"
@@ -54,7 +54,7 @@ test("Rollup ESM bundle supports inclusive Canonical XML 1.0", async (context) =
   const page = await browser.newPage();
   await page.goto(url);
   const result = await page.evaluate(async () => {
-    const module = await import("/dist/promise.js");
+    const module = await import("/dist/browser/promise.js");
     const document = new DOMParser().parseFromString(
       '<outer xmlns:p="urn:test" xml:lang="es"><p:child/></outer>',
       "application/xml"
@@ -74,7 +74,7 @@ test("Rollup ESM bundle accepts XML strings through the native DOMParser", async
   const page = await browser.newPage();
   await page.goto(url);
   const result = await page.evaluate(async () => {
-    const module = await import("/dist/promise.js");
+    const module = await import("/dist/browser/promise.js");
     const canonicaliser = module.default().createCanonicaliser(module.CANONICALISATION_WITH_COMMENTS);
     return canonicaliser.canonicalise("<doc><!-- comment --></doc>");
   });
@@ -90,7 +90,7 @@ test("Rollup callback bundle adapts the Promise implementation", async (context)
   const page = await browser.newPage();
   await page.goto(url);
   const result = await page.evaluate(async () => {
-    const module = await import("/dist/callback.js");
+    const module = await import("/dist/browser/callback.js");
     const canonicaliser = module.default().createCanonicaliser(module.CANONICALISATION);
     return new Promise((resolve, reject) => canonicaliser.canonicalise(
       "<doc/>",

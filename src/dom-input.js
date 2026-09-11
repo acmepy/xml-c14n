@@ -1,3 +1,5 @@
+import { DOMParser as XmldomDOMParser } from "@xmldom/xmldom";
+
 /**
  * Converts the accepted canonicalisation input to a DOM node. Browsers use the
  * native parser; Node loads the bundled runtime dependency only when a string
@@ -13,12 +15,10 @@ export async function normaliseDomInput(input) {
     return document;
   }
 
-  const moduleName = "@xmldom/xmldom";
-  const { DOMParser } = await import(moduleName);
   const errors = [];
   let document;
   try {
-    document = new DOMParser({
+    document = new XmldomDOMParser({
       onError(level, message) {
         if (level === "error" || level === "fatalError") errors.push(message);
       }

@@ -1,23 +1,26 @@
 {
   "name": "xml-c14n",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Exclusive XML canonicalisation for ESM, Node.js, and browsers",
   "type": "module",
   "exports": {
     ".": {
       "types": "./types/promise.d.ts",
-      "import": "./dist/promise.js",
-      "default": "./dist/promise.js"
+      "browser": "./dist/browser/promise.js",
+      "node": "./dist/node/promise.js",
+      "default": "./dist/node/promise.js"
     },
     "./promise": {
       "types": "./types/promise.d.ts",
-      "import": "./dist/promise.js",
-      "default": "./dist/promise.js"
+      "browser": "./dist/browser/promise.js",
+      "node": "./dist/node/promise.js",
+      "default": "./dist/node/promise.js"
     },
     "./callback": {
       "types": "./types/callback.d.ts",
-      "import": "./dist/callback.js",
-      "default": "./dist/callback.js"
+      "browser": "./dist/browser/callback.js",
+      "node": "./dist/node/callback.js",
+      "default": "./dist/node/callback.js"
     }
   },
   "types": "./types/promise.d.ts",
@@ -27,7 +30,7 @@
   ],
   "scripts": {
     "build": "npm run test && rollup --config",
-    "test": "node --test",
+    "test": "node --test test/*.test.js test/browser/*.test.js",
     "test:types": "tsc --noEmit -p test/types/tsconfig.json",
     "test:browser": "node --test test/browser/bundle.test.js"
   },
@@ -38,6 +41,7 @@
     "@xmldom/xmldom": "^0.9.12"
   },
   "devDependencies": {
+    "@rollup/plugin-alias": "^6.0.0",
     "playwright": "^1.62.1",
     "rollup": "^4.0.0",
     "typescript": "^7.0.2"

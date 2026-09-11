@@ -43,7 +43,7 @@ Importa el bundle ESM generado por Rollup. El string se analiza con el
 <script type="module">
   import createCanonicalisationFactory, {
     EXCLUSIVE_CANONICALISATION
-  } from "./dist/promise.js";
+  } from "./dist/browser/promise.js";
 
   const canonicaliser = createCanonicalisationFactory()
     .createCanonicaliser(EXCLUSIVE_CANONICALISATION);
@@ -117,6 +117,14 @@ await canonicaliser.canonicalise(document.documentElement); // DOM existente
 En Node, el parser se carga solo al usar un string. Si ya dispones de un DOM,
 no se carga ni se usa el parser interno. Los XML no válidos hacen que la Promise
 sea rechazada.
+
+### Bundlers y Node SEA
+
+Las exportaciones del paquete seleccionan automáticamente el bundle de Node o
+el de navegador. La entrada de Node importa estáticamente `@xmldom/xmldom`, por
+lo que esbuild puede detectarla e incluirla al generar un Node Single Executable
+Application (SEA). El bundle de navegador usa exclusivamente `DOMParser` nativo
+y no contiene `@xmldom/xmldom`.
 
 ### Compatibilidad con callbacks
 

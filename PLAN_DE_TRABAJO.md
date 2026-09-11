@@ -272,3 +272,30 @@ El orden es obligatorio: **implementación**, **pruebas** y **README**.
 
 - [x] Documentar las dos entradas, priorizando Promise y mostrando la ruta de
   migración de callback a `await`.
+
+## Corrección — empaquetado SEA/esbuild de `@xmldom/xmldom`
+
+La entrada de Node debe mantener una importación estática de `@xmldom/xmldom`
+para que esbuild pueda incluirla en un Single Executable Application (SEA). El
+bundle de navegador seguirá usando `DOMParser` nativo y no incluirá esa
+dependencia. El orden es: **implementación**, **pruebas** y **README**.
+
+### Fase 16 — Implementación (sin modificar tests ni README)
+
+- [x] Reemplazar la importación dinámica con una importación ESM estática en la
+  ruta de Node.
+- [x] Separar los bundles Node y browser de Rollup mediante un adaptador de
+  parsing específico para navegador.
+- [x] Publicar condiciones `node` y `browser` en `exports`, para Promise y
+  callback, sin que los bundles browser resuelvan `@xmldom/xmldom`.
+
+### Fase 17 — Pruebas (solo tras completar Fase 16)
+
+- [x] Verificar que los bundles Node contienen una importación estática
+  detectable por esbuild y que los browser no la contienen.
+- [x] Ejecutar las pruebas Node, Chromium y TypeScript sin regresiones.
+
+### Fase 18 — README (solo tras completar Fase 17)
+
+- [x] Documentar el comportamiento de parsing por entorno y la compatibilidad
+  con empaquetadores SEA/esbuild.
